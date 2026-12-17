@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7fc">
+<title>Kuantum Dolanıklığı · Bell Simülatörü</title>
+<meta name="description" content="İki fotonun polarizasyon açılarını değiştirerek Bell durumlarını, ortak olasılıkları, korelasyonu ve CHSH eşitsizliğini incele.">
+<link rel="icon" href="./logo.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="./Inter.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+<defs>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9.5 4 6 3.4 2 4.8v14c4-1.4 7.5-.8 10 1.2 2.5-2 6-2.6 10-1.2v-14C18 3.4 14.5 4 12 6Zm0 0v14"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.5 4.5V10H9M4 10a8.5 8.5 0 1 1 .5 6"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 11.25v5M12 7.6v.2" stroke-width="2.2"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" stroke-width="3.4"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 5 12 7-12 7Z" fill="currentColor"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></symbol>
+ <symbol id="i-min" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M9 20v-5H4M15 20v-5h5"/></symbol>
+ <symbol id="i-bar" viewBox="0 0 24 24"><path d="M4 20v-7m5.3 7V5m5.4 15V9M20 20v-4" stroke-width="2.8"/></symbol>
+ <symbol id="i-wave" viewBox="0 0 24 24"><path d="M1 12c2-11 7-11 11 0s9 11 11 0" stroke-width="2.3"/></symbol>
+ <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3.6 19a10 10 0 1 1 16.8 0M12 15l4-5" stroke-width="2.15"/><circle cx="12" cy="15" r="1.1"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.8 4.8L19 7" stroke-width="2.7"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.25" y="10" width="15.5" height="11.5" rx="2.6"/><path d="M7 10V7a5 5 0 1 1 10 0v3m-5 4.3v2.9"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7.6 13.2V5.6a1.65 1.65 0 0 1 3.3 0v5.2-7a1.65 1.65 0 0 1 3.3 0v7-5a1.65 1.65 0 0 1 3.3 0v6-3a1.65 1.65 0 0 1 3.3 0v5.9a7.4 7.4 0 0 1-7.5 7.3c-3.1 0-4.9-1.1-6.6-3.4L3 13.2c-1.2-2.2 1.4-3.6 2.7-2.1Z"/></symbol>
+</defs>
+</svg>
+<header class="top">
+  <div class="wrap head">
+    <div class="brand"><img src="./logo.svg" alt="" width="43" height="43"><h1>Kuantum Dolanıklığı</h1></div>
+    <div class="top-actions">
+      <button class="guide-link" data-guide="bell" aria-label="Matematik rehberi"><svg class="ico"><use href="#i-book"/></svg><span>Matematik rehberi</span></button>
+      <button class="reset" id="reset" aria-label="Simülasyonu sıfırla"><svg class="ico"><use href="#i-reset"/></svg><span>Sıfırla</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Simülasyonu kullanmak için tarayıcında JavaScript’i etkinleştir.</noscript>
+  <section class="stage" id="stage" aria-label="Etkileşimli polarizasyon düzeneği">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="stage-head">
+      <div class="live"><i></i><span id="status">Canlı simülasyon</span></div>
+      <div class="stage-actions">
+        <button id="pause" aria-label="Animasyonu duraklat" title="Animasyonu duraklat"><svg class="ico"><use href="#i-pause"/></svg></button>
+        <button id="expand" aria-label="Düzeneği büyüt" title="Düzeneği büyüt"><svg class="ico"><use href="#i-expand"/></svg></button>
+      </div>
+    </div>
+    <div class="dial alice">
+      <div class="person">Alice</div>
+      <svg class="instrument" id="dial-a" viewBox="-110 -110 220 220" role="slider" aria-label="Alice polarizör açısı" aria-valuemin="0" aria-valuemax="180" tabindex="0"></svg>
+      <div class="dial-value" id="dial-value-a"></div>
+    </div>
+    <div class="dial bob">
+      <div class="person">Bob</div>
+      <svg class="instrument" id="dial-b" viewBox="-110 -110 220 220" role="slider" aria-label="Bob polarizör açısı" aria-valuemin="0" aria-valuemax="180" tabindex="0"></svg>
+      <div class="dial-value" id="dial-value-b"></div>
+    </div>
+    <div class="emitter">
+      <span class="source-label">Foton kaynağı</span>
+      <svg viewBox="0 0 120 120" aria-hidden="true" class="crystal">
+        <defs>
+          <linearGradient id="gem" x2=".9" y2=".36"><stop stop-color="#0f8eff"/><stop offset=".48" stop-color="#9ddbff"/><stop offset=".71" stop-color="#808aff"/><stop offset="1" stop-color="#ba69ff"/></linearGradient>
+          <radialGradient id="heart"><stop stop-color="white"/><stop offset=".12" stop-color="#fff"/><stop offset=".36" stop-color="#e6faff" stop-opacity=".88"/><stop offset="1" stop-color="#81a6ff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="edge" x2="1" y2=".64"><stop stop-color="#ddfcff"/><stop offset="1" stop-color="#d6bbff"/></linearGradient>
+        </defs>
+        <g stroke="url(#edge)" stroke-linejoin="round" stroke-width=".85">
+          <path fill="url(#gem)" d="M60 5 100 32 105 60 94 88 60 115 24 86 15 60 22 33Z"/>
+          <path fill="#3973ff" opacity=".7" d="M60 5 22 33 45 43Z"/><path fill="#bb9aff" d="M60 5 100 32 74 43Z"/>
+          <path fill="#67deff" d="M22 33 15 60 45 43Z"/><path fill="#bdc8ff" d="M60 5 45 43 74 43Z"/>
+          <path fill="#554dea" d="M74 43 100 32 105 60Z"/><path fill="#b8efff" d="M45 43 74 43 60 60Z"/>
+          <path fill="#167af3" d="M15 60 24 86 43 72Z"/><path fill="#3157d4" d="M24 86 60 115 43 72Z"/>
+          <path fill="#8340ed" d="M76 72 94 88 60 115Z"/><path fill="#7067ee" d="M60 115 43 72 76 72Z"/>
+          <path fill="#d3a2ff" d="M105 60 76 72 94 88Z"/>
+          <path fill="none" d="m15 60 45 0 45 0M60 5v110M22 33l38 27 40-28M24 86l36-26 34 28M15 60 60 5l45 55-45 55Z"/>
+          <path fill="#fff" opacity=".45" d="m45 43 15 17-17 12-28-12Zm29 0L60 60l16 12 29-12Z"/>
+        </g>
+        <circle cx="60" cy="60" r="48" fill="url(#heart)"/>
+        <ellipse cx="60" cy="60" rx="60" ry="6" fill="url(#heart)"/>
+      </svg>
+      <div class="ket" id="source-ket"></div>
+    </div>
+    <div class="stage-foot"><svg class="ico"><use href="#i-hand"/></svg> Açıları değiştirmek için polarizörleri döndür.</div>
+  </section>
+
+  <section class="card settings" aria-label="Deney ayarları">
+    <div class="state-control">
+      <div class="control-title">Bell durumu <button class="info" data-guide="bell" aria-label="Bell durumlarını öğren"><svg class="ico"><use href="#i-info"/></svg></button></div>
+      <div role="group" aria-label="Bell durumu" class="segmented">
+        <button data-bell="psi" aria-pressed="true" aria-label="Psi eksi">|Ψ⁻⟩</button>
+        <button data-bell="phi" aria-pressed="false" aria-label="Fi artı">|Φ⁺⟩</button>
+      </div>
+    </div>
+    <div class="angle-controls">
+      <div class="control alice">
+        <div class="control-line"><label for="angle-a"><i class="dot"></i>Alice <span class="symbol">(a)</span></label><span class="entry"><input data-num="a" inputmode="decimal" aria-label="Alice açısı a, derece" maxlength="8">°</span></div>
+        <input id="angle-a" type="range" min="0" max="180" step="0.5" data-param="a">
+      </div>
+      <div class="control bob">
+        <div class="control-line"><label for="angle-b"><i class="dot"></i>Bob <span class="symbol">(b)</span></label><span class="entry"><input data-num="b" inputmode="decimal" aria-label="Bob açısı b, derece" maxlength="8">°</span></div>
+        <input id="angle-b" type="range" min="0" max="180" step="0.5" data-param="b">
+      </div>
+    </div>
+    <div class="visibility">
+      <div class="control">
+        <div class="control-line"><div class="control-title"><label for="visibility">Görünürlük <span class="symbol">(V)</span></label><button class="info" data-guide="noise" aria-label="Görünürlük ve beyaz gürültü"><svg class="ico"><use href="#i-info"/></svg></button></div>
+          <span class="entry"><input data-num="v" inputmode="decimal" aria-label="Görünürlük, sıfır ile bir arasında" maxlength="6"></span></div>
+        <input type="range" id="visibility" data-param="v" min="0" max="1" step="0.01">
+      </div>
+      <label class="toggle"><span>İdeal durumla karşılaştır</span><input type="checkbox" id="compare" role="switch"><i></i></label>
+    </div>
+  </section>
+
+  <section class="card report probability">
+    <div class="section-heading">
+      <h2><svg class="ico"><use href="#i-bar"/></svg>Ortak olasılıklar</h2>
+      <button class="info" data-guide="prob" aria-label="Ortak olasılıklar nasıl hesaplanır?"><svg class="ico"><use href="#i-info"/></svg></button>
+    </div>
+    <div class="barplot" id="bars" aria-label="Ölçüm sonuçlarının olasılıkları">
+      <div class="scale" style="--pos:100%"><span>%50</span></div>
+      <div class="scale" style="--pos:50%"><span>%25</span></div>
+      <div class="scale" style="--pos:0%"><span>%0</span></div>
+      <div class="columns"></div>
+    </div>
+    <div class="chart-caption" id="p-caption">İlk işaret Alice’in, ikincisi Bob’un sonucu.</div>
+  </section>
+  <section class="card report correlation">
+    <div class="section-heading">
+      <h2><svg class="ico"><use href="#i-wave"/></svg>Korelasyon</h2>
+      <button class="info" data-guide="corr" aria-label="Korelasyon nasıl hesaplanır?"><svg class="ico"><use href="#i-info"/></svg></button>
+    </div>
+    <div class="stat-line"><div class="stat"><span class="math">E(a, b) =</span> <strong id="e"></strong></div><span id="ideal-e" class="note-ideal" hidden></span></div>
+    <div class="curve" id="curve" role="slider" aria-label="Açı farkı grafiği. Açı farkını seçmek için sürükle." aria-valuemin="0" aria-valuemax="180" tabindex="0">
+      <svg id="curve-svg" aria-hidden="true" viewBox="0 0 360 124" preserveAspectRatio="none">
+        <defs><linearGradient id="curve-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="#8652ff" stop-opacity=".22"/><stop offset=".5" stop-color="#8652ff" stop-opacity=".035"/><stop offset="1" stop-color="#8652ff" stop-opacity=".21"/>
+        </linearGradient></defs>
+        <path d="M0 0H360M0 124H360M90 0V124M180 0V124M270 0V124M360 0V124M0 0V124" class="guide-grid"/>
+        <path d="M0 62H360" stroke="#b9c2d4"/>
+        <path id="area" fill="url(#curve-fill)"/>
+        <path id="graph-ideal" class="ideal" fill="none" stroke="#8190ac" stroke-width="2.15" stroke-dasharray="5 5"/>
+        <path id="graph" fill="none" stroke="#8049ef" stroke-width="2.8" stroke-linecap="round"/>
+        <path id="cursor" fill="none" stroke="#8658ea" stroke-width="1.4" stroke-dasharray="4 4"/>
+      </svg>
+      <div id="cursor-dot"></div>
+      <div class="y-scale"><span>+1</span><span>0</span><span>−1</span></div>
+      <div class="x-scale"><span>0°</span><span>45°</span><span>90°</span><span>135°</span><span>180°</span></div>
+    </div>
+    <div class="chart-caption"><span id="delta-label"></span><span class="ideal dash-key">İdeal</span></div>
+  </section>
+
+  <section class="card report chsh">
+    <div class="section-heading">
+      <h2><svg class="ico"><use href="#i-gauge"/></svg>CHSH parametresi</h2>
+      <button class="info" data-guide="chsh" aria-label="CHSH hesabını ve dört korelasyonu göster"><svg class="ico"><use href="#i-info"/></svg></button>
+    </div>
+    <div class="stat-line">
+      <div class="stat"><span class="math">S =</span> <strong id="s"></strong></div>
+      <div class="badge" id="verdict"></div>
+    </div>
+    <div class="meter-block">
+      <div class="meter" id="meter" role="meter" aria-valuemin="0" aria-valuemax="2.8284271247461903" aria-label="CHSH değeri">
+        <i class="bar"></i><i class="boundary"></i><i class="ideal indicator"></i><i class="score"></i>
+      </div>
+      <div class="limits"><span>0</span><span>2</span><span>2√2</span></div>
+      <div class="limit-keys"><span>Klasik sınır <b>2</b></span><span>Kuantum sınırı <b>2√2</b></span></div>
+    </div>
+    <div class="alt-angles">
+      <label class="alice"><i class="dot"></i><span>a′</span><span class="entry"><input data-num="ap" aria-label="Alice’in ikinci açısı (a′), derece" inputmode="decimal" maxlength="8">°</span></label>
+      <label class="bob"><i class="dot"></i><span>b′</span><span class="entry"><input data-num="bp" aria-label="Bob’un ikinci açısı (b′), derece" inputmode="decimal" maxlength="8">°</span></label>
+    </div>
+    <button id="preset" class="primary"><svg class="ico"><use href="#i-target"/></svg>Maksimum ihlal ayarı</button>
+  </section>
+
+  <section class="card locality">
+    <div class="explanation">
+      <div class="section-heading">
+        <h2><svg class="ico"><use href="#i-lock"/></svg>Neden ışıktan hızlı iletişim kuramayız?</h2>
+        <button class="info" data-guide="local" aria-label="Yerel olasılık hesabını göster"><svg class="ico"><use href="#i-info"/></svg></button>
+      </div>
+      <p>Bob’un açısını değiştirip Alice’in sonuçlarına bak. Alice tek başına hep aynı dağılımı görür. Yazı tura gibi, her iki sonuç da %50 olasılıklıdır. Bu yüzden Bob, açı seçimiyle Alice’e bir bit bile gönderemez.</p>
+      <p>Korelasyonu görmek için iki tarafın kayıtlarını klasik bir iletişim kanalıyla karşılaştırmak gerekir. Bu kanalın hızı ışık hızıyla sınırlıdır.</p>
+      <div class="try"><span>Bob’un açısını dene</span><div class="angle-samples"><button data-try="0">0°</button><button data-try="45">45°</button><button data-try="90">90°</button></div></div>
+    </div>
+    <div class="marginals">
+      <div class="local-row alice">
+        <div><b><i class="dot"></i>Alice</b><span id="marg-a"></span></div>
+        <div class="split" id="split-a"></div>
+      </div>
+      <div class="local-row bob">
+        <div><b><i class="dot"></i>Bob</b><span id="marg-b"></span></div>
+        <div class="split" id="split-b"></div>
+      </div>
+      <div class="local-proof" id="proof"></div>
+    </div>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="dialog-top">
+    <div class="dialog-head"><h2 id="guide-title"><svg class="ico"><use href="#i-book"/></svg>Matematik rehberi</h2><button id="close" aria-label="Rehberi kapat"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <nav id="topics" aria-label="Rehber konuları"></nav>
+  </div>
+  <article id="lesson"></article>
+</dialog>
+<div role="status" id="toast"></div>
+</body>
+</html>
