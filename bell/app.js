@@ -50,7 +50,7 @@ function bars(p,ideal){
     col.title=desc;col.setAttribute('aria-label',desc);
   });
   if(compare)$('p-caption').innerHTML='<span class="dash-key">İdeal</span><span>++ ve −− &nbsp;'+pc(ideal.p[0])+'</span><span>+− ve −+ &nbsp;'+pc(ideal.p[1])+'</span>';
-  else setText('p-caption','İlk işaret Alice’in, ikincisi Bob’un sonucu.');
+  else setText('p-caption','İlk işaret Alice’e, ikinci işaret Bob’a aittir.');
 }
 function chsh(s,ideal){
   const pass=s>2+1e-12;
@@ -74,7 +74,7 @@ function local(r){
     setText('marg-'+key,deg(state[key]));
     $('split-'+key).innerHTML=r[name].map((p,i)=>`<span style="width:${p*100}%">${i?'−':'+'}1 &nbsp;·&nbsp; %${num(p*100,0)}</span>`).join('');
   }
-  $('proof').innerHTML=`Alice’in +1 olasılığı &nbsp; <b>${pc(r.p[0])} + ${pc(r.p[1])} = %50</b>`;
+  $('proof').innerHTML=`Alice için +1 sonucunun olasılığı &nbsp; <b>${pc(r.p[0])} + ${pc(r.p[1])} = %50</b>`;
   all('[data-try]').forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.dataset.try)===state.b));
 }
 function rangeStyle(input){
@@ -133,10 +133,10 @@ all('[data-num]').forEach(input=>{
   input.onblur=()=>{
     const x=read();
     if(!Number.isFinite(x)||x<0||x>(key==='v'?1:180)){
-      setParam(key,saved);feedback(key==='v'?'Görünürlük 0 ile 1 arasında olmalı.':'Açı 0° ile 180° arasında olmalı.');
+      setParam(key,saved);feedback(key==='v'?'Görünürlük değeri 0 ile 1 arasında olmalıdır.':'Ölçüm açısı 0° ile 180° arasında olmalıdır.');
     }else{
       setParam(key,x);
-      if(state[key]!==x)setParam(key,saved);feedback(key==='v'?'Görünürlük 0,01 adımlarına yuvarlandı.':'Açı en yakın 0,5° adımına yuvarlandı.');
+      if(state[key]!==x)setParam(key,saved);feedback(key==='v'?'Görünürlük 0,01’lik adımlarla ayarlanır.':'Ölçüm açısı yarım derecelik adımlarla ayarlanır.');
     }
     updateNumeric(input);
   };
@@ -153,10 +153,10 @@ all('[data-bell]').forEach(btn=>btn.onclick=()=>{state.bell=btn.dataset.bell;ren
 all('[data-try]').forEach(btn=>btn.onclick=()=>setParam('b',Number(btn.dataset.try)));
 $('compare').onchange=()=>{
   render();
-  if($('compare').checked)feedback(state.v===1?'V = 1,00. Görünürlüğü azaltıp ideal değerlerle karşılaştır.':'Kesikli çizgiler aynı açıların ideal sonuçlarını gösterir.');
+  if($('compare').checked)feedback(state.v===1?'V = 1,00 olduğunda hesaplanan değerler ideal değerlerle örtüşür.':'Kesikli çizgiler, aynı ölçüm açıları için ideal değerleri gösterir.');
 };
 $('preset').onclick=()=>{
-  Object.assign(state,OPTIMAL);render();feedback('Maksimum ihlal ayarlandı. V = 1 ve S = 2√2.');
+  Object.assign(state,OPTIMAL);render();feedback('Maksimum ihlal ayarı uygulandı. V = 1 ve S = 2√2.');
 };
 const dialog=$('guide');
 function openGuide(topic){

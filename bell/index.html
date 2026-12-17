@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f7fc">
 <title>Kuantum Dolanıklığı · Bell Simülatörü</title>
-<meta name="description" content="İki fotonun polarizasyon açılarını değiştirerek Bell durumlarını, ortak olasılıkları, korelasyonu ve CHSH eşitsizliğini incele.">
+<meta name="description" content="İki fotonun polarizasyon ölçümlerini temel alan bu simülatör, Bell durumları için ortak olasılıkları, korelasyonları ve CHSH parametresini hesaplar.">
 <link rel="icon" href="./logo.svg" type="image/svg+xml">
 <link rel="preload" as="font" href="./Inter.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./style.css">
@@ -41,7 +41,7 @@
   </div>
 </header>
 <main class="wrap">
-  <noscript>Simülasyonu kullanmak için tarayıcında JavaScript’i etkinleştir.</noscript>
+  <noscript>Simülasyonun çalışması için tarayıcıda JavaScript etkin olmalıdır.</noscript>
   <section class="stage" id="stage" aria-label="Etkileşimli polarizasyon düzeneği">
     <canvas id="field" aria-hidden="true"></canvas>
     <div class="stage-head">
@@ -53,12 +53,12 @@
     </div>
     <div class="dial alice">
       <div class="person">Alice</div>
-      <svg class="instrument" id="dial-a" viewBox="-110 -110 220 220" role="slider" aria-label="Alice polarizör açısı" aria-valuemin="0" aria-valuemax="180" tabindex="0"></svg>
+      <svg class="instrument" id="dial-a" viewBox="-110 -110 220 220" role="slider" aria-label="Alice’in polarizör açısı" aria-valuemin="0" aria-valuemax="180" tabindex="0"></svg>
       <div class="dial-value" id="dial-value-a"></div>
     </div>
     <div class="dial bob">
       <div class="person">Bob</div>
-      <svg class="instrument" id="dial-b" viewBox="-110 -110 220 220" role="slider" aria-label="Bob polarizör açısı" aria-valuemin="0" aria-valuemax="180" tabindex="0"></svg>
+      <svg class="instrument" id="dial-b" viewBox="-110 -110 220 220" role="slider" aria-label="Bob’un polarizör açısı" aria-valuemin="0" aria-valuemax="180" tabindex="0"></svg>
       <div class="dial-value" id="dial-value-b"></div>
     </div>
     <div class="emitter">
@@ -85,12 +85,12 @@
       </svg>
       <div class="ket" id="source-ket"></div>
     </div>
-    <div class="stage-foot"><svg class="ico"><use href="#i-hand"/></svg> Açıları değiştirmek için polarizörleri döndür.</div>
+    <div class="stage-foot"><svg class="ico"><use href="#i-hand"/></svg> Ölçüm açısı, polarizör döndürülerek ayarlanır.</div>
   </section>
 
   <section class="card settings" aria-label="Deney ayarları">
     <div class="state-control">
-      <div class="control-title">Bell durumu <button class="info" data-guide="bell" aria-label="Bell durumlarını öğren"><svg class="ico"><use href="#i-info"/></svg></button></div>
+      <div class="control-title">Bell durumu <button class="info" data-guide="bell" aria-label="Bell durumlarının tanımı"><svg class="ico"><use href="#i-info"/></svg></button></div>
       <div role="group" aria-label="Bell durumu" class="segmented">
         <button data-bell="psi" aria-pressed="true" aria-label="Psi eksi">|Ψ⁻⟩</button>
         <button data-bell="phi" aria-pressed="false" aria-label="Fi artı">|Φ⁺⟩</button>
@@ -98,11 +98,11 @@
     </div>
     <div class="angle-controls">
       <div class="control alice">
-        <div class="control-line"><label for="angle-a"><i class="dot"></i>Alice <span class="symbol">(a)</span></label><span class="entry"><input data-num="a" inputmode="decimal" aria-label="Alice açısı a, derece" maxlength="8">°</span></div>
+        <div class="control-line"><label for="angle-a"><i class="dot"></i>Alice <span class="symbol">(a)</span></label><span class="entry"><input data-num="a" inputmode="decimal" aria-label="Alice’in ölçüm açısı (a), derece" maxlength="8">°</span></div>
         <input id="angle-a" type="range" min="0" max="180" step="0.5" data-param="a">
       </div>
       <div class="control bob">
-        <div class="control-line"><label for="angle-b"><i class="dot"></i>Bob <span class="symbol">(b)</span></label><span class="entry"><input data-num="b" inputmode="decimal" aria-label="Bob açısı b, derece" maxlength="8">°</span></div>
+        <div class="control-line"><label for="angle-b"><i class="dot"></i>Bob <span class="symbol">(b)</span></label><span class="entry"><input data-num="b" inputmode="decimal" aria-label="Bob’un ölçüm açısı (b), derece" maxlength="8">°</span></div>
         <input id="angle-b" type="range" min="0" max="180" step="0.5" data-param="b">
       </div>
     </div>
@@ -127,7 +127,7 @@
       <div class="scale" style="--pos:0%"><span>%0</span></div>
       <div class="columns"></div>
     </div>
-    <div class="chart-caption" id="p-caption">İlk işaret Alice’in, ikincisi Bob’un sonucu.</div>
+    <div class="chart-caption" id="p-caption">İlk işaret Alice’e, ikinci işaret Bob’a aittir.</div>
   </section>
   <section class="card report correlation">
     <div class="section-heading">
@@ -135,7 +135,7 @@
       <button class="info" data-guide="corr" aria-label="Korelasyon nasıl hesaplanır?"><svg class="ico"><use href="#i-info"/></svg></button>
     </div>
     <div class="stat-line"><div class="stat"><span class="math">E(a, b) =</span> <strong id="e"></strong></div><span id="ideal-e" class="note-ideal" hidden></span></div>
-    <div class="curve" id="curve" role="slider" aria-label="Açı farkı grafiği. Açı farkını seçmek için sürükle." aria-valuemin="0" aria-valuemax="180" tabindex="0">
+    <div class="curve" id="curve" role="slider" aria-label="Korelasyon grafiği. Açı farkı, grafik üzerindeki nokta sürüklenerek ayarlanır." aria-valuemin="0" aria-valuemax="180" tabindex="0">
       <svg id="curve-svg" aria-hidden="true" viewBox="0 0 360 124" preserveAspectRatio="none">
         <defs><linearGradient id="curve-fill" x1="0" y1="0" x2="0" y2="1">
           <stop stop-color="#8652ff" stop-opacity=".22"/><stop offset=".5" stop-color="#8652ff" stop-opacity=".035"/><stop offset="1" stop-color="#8652ff" stop-opacity=".21"/>
@@ -157,7 +157,7 @@
   <section class="card report chsh">
     <div class="section-heading">
       <h2><svg class="ico"><use href="#i-gauge"/></svg>CHSH parametresi</h2>
-      <button class="info" data-guide="chsh" aria-label="CHSH hesabını ve dört korelasyonu göster"><svg class="ico"><use href="#i-info"/></svg></button>
+      <button class="info" data-guide="chsh" aria-label="CHSH parametresinin hesabı ve dört korelasyon değeri"><svg class="ico"><use href="#i-info"/></svg></button>
     </div>
     <div class="stat-line">
       <div class="stat"><span class="math">S =</span> <strong id="s"></strong></div>
@@ -180,12 +180,12 @@
   <section class="card locality">
     <div class="explanation">
       <div class="section-heading">
-        <h2><svg class="ico"><use href="#i-lock"/></svg>Neden ışıktan hızlı iletişim kuramayız?</h2>
-        <button class="info" data-guide="local" aria-label="Yerel olasılık hesabını göster"><svg class="ico"><use href="#i-info"/></svg></button>
+        <h2><svg class="ico"><use href="#i-lock"/></svg>Yerel ölçüm dağılımları ve bilgi aktarımı</h2>
+        <button class="info" data-guide="local" aria-label="Yerel olasılıkların hesabı"><svg class="ico"><use href="#i-info"/></svg></button>
       </div>
-      <p>Bob’un açısını değiştirip Alice’in sonuçlarına bak. Alice tek başına hep aynı dağılımı görür. Yazı tura gibi, her iki sonuç da %50 olasılıklıdır. Bu yüzden Bob, açı seçimiyle Alice’e bir bit bile gönderemez.</p>
-      <p>Korelasyonu görmek için iki tarafın kayıtlarını klasik bir iletişim kanalıyla karşılaştırmak gerekir. Bu kanalın hızı ışık hızıyla sınırlıdır.</p>
-      <div class="try"><span>Bob’un açısını dene</span><div class="angle-samples"><button data-try="0">0°</button><button data-try="45">45°</button><button data-try="90">90°</button></div></div>
+      <p>Bob’un ölçüm açısı ortak olasılıkları etkileyebilir. Alice için ise +1 ve −1 sonuçları her açıda eşit olasılıklıdır (%50). Alice, yalnızca kendi ölçüm sonuçlarından Bob’un seçtiği açıyı belirleyemez.</p>
+      <p>Korelasyonu belirlemek için Alice ve Bob, aynı foton çiftlerine ait kayıtları karşılaştırır. Bu işlem için gereken klasik iletişimin hızı ışık hızıyla sınırlıdır. Dolayısıyla dolanıklık, ışıktan hızlı bilgi aktarımına olanak vermez.</p>
+      <div class="try"><span>Bob’un ölçüm açısı</span><div class="angle-samples"><button data-try="0">0°</button><button data-try="45">45°</button><button data-try="90">90°</button></div></div>
     </div>
     <div class="marginals">
       <div class="local-row alice">
